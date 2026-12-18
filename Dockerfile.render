@@ -1,0 +1,25 @@
+# Single-container image for Render (free plan): Next.js web app + FastAPI API.
+# The web app listens on $PORT and proxies /api/* to the API on 127.0.0.1:8000.
+FROM node:22-slim AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+# Empty base URL: the browser calls same-origin /api/*, handled by the proxy route.
+ENV NEXT_PUBLIC_API_BASE="" NEXT_TELEMETRY_DISABLED=1
+RUN rm -f .env.local && npm run build && npm prune --omit=dev
+
+FROM python:3.13-slim
+# Node runtime for the Next.js server, copied from the official image (no apt needed).
+COPY --from=web /usr/local/bin/node /usr/local/bin/node
+RUN useradd -r -m app
+WORKDIR /app
+COPY backend/requirements.txt backend/requirements.txt
+RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir -r backend/requirements.txt
+COPY backend/ backend/
+COPY --from=web /web /app/frontend
+COPY render-start.sh /app/render-start.sh
+RUN chmod +x /app/render-start.sh && chown -R app /app
+USER app
+ENV NODE_ENV=production API_INTERNAL_URL=http://127.0.0.1:8000
+CMD ["/app/render-start.sh"]

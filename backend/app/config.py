@@ -17,6 +17,11 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
+# Hosting providers (e.g. Render) give "postgres://" or "postgresql://" URLs; use the psycopg 3 driver.
+for _prefix in ("postgres://", "postgresql://"):
+    if settings.database_url.startswith(_prefix):
+        settings.database_url = "postgresql+psycopg://" + settings.database_url[len(_prefix):]
+
 if settings.env == "production":
     if settings.secret_key == "dev-only-change-me":
         raise RuntimeError("SMARTPAC_SECRET_KEY must be set in production")

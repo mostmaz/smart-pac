@@ -58,6 +58,15 @@ docker compose exec api python -m app.seed   # demo data only, never in producti
 `docker compose config` validates. The images have **not been built and run** in the development
 environment (no Docker daemon was available there). Test them before you rely on them.
 
+### Demo deploy on Render (synthetic data only)
+
+`render.yaml` is a Render Blueprint: one free web service (`Dockerfile.render`: Next.js serves the
+UI and proxies `/api/*` to FastAPI inside the same container) and one free PostgreSQL database.
+In Render choose **New → Blueprint**, pick this repository and apply. On first start the container runs
+migrations and seeds the demo users and synthetic patients (`SMARTPAC_SEED_DEMO=true`).
+This deployment is reachable from the public internet: never enter real patient data in it.
+Free services sleep when idle, and Render's free databases expire after a limited period.
+
 ## 2. Tests
 
 ```bash

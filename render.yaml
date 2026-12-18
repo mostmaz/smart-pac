@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# DEMO DEPLOYMENT - synthetic patients only. Not for real patient data.
+databases:
+  - name: smartpac-db
+    plan: free            # free Postgres expires after ~30 days
+    databaseName: smartpac
+    user: smartpac
+
+services:
+  - type: web
+    name: smart-pac
+    runtime: docker
+    plan: free            # sleeps when idle; first request can take ~1 minute
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /login
+    envVars:
+      - key: SMARTPAC_DATABASE_URL
+        fromDatabase:
+          name: smartpac-db
+          property: connectionString
+      - key: SMARTPAC_SECRET_KEY
+        generateValue: true
+      - key: SMARTPAC_ENV
+        value: development   # shows unreviewed rules (labelled); "production" hides them and disables demo seed
+      - key: SMARTPAC_SEED_DEMO
+        value: "true"
