@@ -337,7 +337,7 @@ function Lab({ data, set, k, label }: { data: PACData; set: Setter; k: string; l
   const lv = data.investigations.labs[k] ?? { value: null, unit: null, verified: true };
   const units = UNITS[k];
   return (
-    <span className="inline-flex min-w-0 flex-1 items-center gap-1">
+    <span className="inline-flex flex-none items-center gap-1 pe-2">
       <span className="lbl">{label}:</span>
       <input type="number" step="any" aria-label={label} value={lv.value ?? ""} className="!w-[4.5rem]"
         onChange={(e) => set(`investigations.labs.${k}`, { ...lv, value: e.target.value === "" ? null : Number(e.target.value), unit: lv.unit ?? (units.length === 1 ? units[0] : null) })} />

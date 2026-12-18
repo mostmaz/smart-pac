@@ -57,6 +57,9 @@ body {
 .pac-sheet {
   overflow-x: auto;
 }
+.pac-cell > span > input[type="number"] {
+  flex: none;
+}
 /* Phones: the paper grid collapses to a single column (spec: mobile single-column). */
 @media (max-width: 767px) {
   .pac-grid {
